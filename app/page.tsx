@@ -42,7 +42,7 @@ export default function Home() {
   }
 
   function playCard(card: Card) {
-    const slot = stage.findIndex((item) => item === null);
+    const slot = [2, 3, 4, 0, 1].find((index) => stage[index] === null) ?? -1;
     if (slot < 0) {
       setMessage("舞台に空き枠がありません。");
       return;
@@ -113,27 +113,34 @@ export default function Home() {
       <section className="board">
         <div className="opponent">
           <div className="player-label"><span>対戦相手</span><small>準備中 · CPU / オンライン未接続</small></div>
-          <div className="opponent-zones">
-            <Zone title="山札" count="50" /><Zone title="ストック" count="0" /><Zone title="レベル" count="0" /><Zone title="クロック" count="0" />
+          <div className="playmat opponent-mat">
+            <div className="side-zones left-zones"><Zone title="レベル" count="0" /><Zone title="クロック" count="0" /><Zone title="思い出" count="0" /></div>
+            <div className="mat-center">
+              <div className="mat-zone climax-zone">クライマックス置場</div>
+              <div className="stage-area opponent-stage"><div className="stage-title">舞台</div><div className="stage-slots">{[0,1,2,3,4].map((slot) => <div className="stage-slot" key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}</div></div>
+            </div>
+            <div className="side-zones right-zones"><Zone title="控え室" count="0" /><Zone title="山札" count="50" /><Zone title="ストック" count="0" /></div>
           </div>
-          <div className="empty-stage"><span>相手の舞台</span><div>前列　□　□　□</div><div>後列　□　□</div></div>
         </div>
 
         <div className="center-divider"><span>YOUR FIELD</span></div>
 
         <div className="my-field">
           <div className="player-label"><span>あなた</span><small>ターン {turn}</small></div>
-          <div className="field-grid">
-            <Zone title="山札" count={deck.length} hint={topCard ? "上から引く" : "空"} />
-            <Zone title="ストック" count={stock.length} />
-            <Zone title="レベル" count={level.length} />
-            <Zone title="クロック" count={clock.length} />
-            <Zone title="控え室" count={waiting.length} />
-          </div>
-          <div className="stage-area">
-            <div className="stage-title">舞台 <span>キャラクターをクリックして配置</span></div>
-            <div className="stage-slots">
-              {stage.map((card, index) => <div className="stage-slot" key={index}>{card ? <CardTile card={card} onClick={() => { setStage((current) => current.map((c, i) => i === index ? null : c)); setWaiting((current) => [...current, card]); setMessage("舞台のカードを控え室へ移動しました。"); }} /> : <span>{index < 3 ? "前列" : "後列"}<b>＋</b></span>}</div>)}
+          <div className="playmat">
+            <div className="side-zones left-zones"><Zone title="レベル" count={level.length} /><Zone title="クロック" count={clock.length} /><Zone title="思い出" count="0" /></div>
+            <div className="mat-center">
+              <div className="mat-zone climax-zone">クライマックス置場</div>
+              <div className="stage-area"><div className="stage-title">舞台 <span>前列3枠・後列2枠</span></div>
+                <div className="stage-slots">
+                  {stage.map((card, index) => <div className={`stage-slot slot-${index}`} key={index}>{card ? <CardTile card={card} onClick={() => { setStage((current) => current.map((c, i) => i === index ? null : c)); setWaiting((current) => [...current, card]); setMessage("舞台のカードを控え室へ移動しました。"); }} /> : <span>{index < 2 ? "後列" : "前列"}<b>＋</b></span>}</div>)}
+                </div>
+              </div>
+            </div>
+            <div className="side-zones right-zones">
+              <Zone title="控え室" count={waiting.length} />
+              <Zone title="山札" count={deck.length} hint={topCard ? "上から引く" : "空"} />
+              <Zone title="ストック" count={stock.length} />
             </div>
           </div>
         </div>
