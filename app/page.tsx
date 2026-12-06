@@ -161,7 +161,20 @@ function Zone({ title, count, hint }: { title: string; count: string | number; h
   return <div className="zone"><span>{title}</span><b>{count}</b>{hint && <small>{hint}</small>}</div>;
 }
 
-function StackZone({ title, count }: { title: string; count: number }) {\n  return <div className="stack-zone"><span>{title}</span><div className="stack-cards" aria-label={`${count}枚の裏向きカード`}>{Array.from({ length: Math.min(count, 8) }, (_, index) => <div className="card-back" key={index} style={{ transform: `translate(${index * 2}px, ${-index * 2}px)` }} />)}{count === 0 && <small>カードなし</small>}</div><strong>{count}</strong></div>;\n}\n\nfunction PileZone({ title, cards }: { title: string; cards: Card[] }) {
+function StackZone({ title, count }: { title: string; count: number }) {
+  return (
+    <div className="stack-zone">
+      <span>{title}</span>
+      <div className="stack-cards" aria-label={`${count}枚の裏向きカード`}>
+        {Array.from({ length: Math.min(count, 8) }, (_, index) => (
+          <div className="card-back" key={index} style={{ transform: `translate(${index * 2}px, ${-index * 2}px)` }} />
+        ))}
+        {count === 0 && <small>カードなし</small>}
+      </div>
+      <strong>{count}</strong>
+    </div>
+  );
+}
   return <div className="pile-zone"><span>{title}</span><div className="pile-cards">{cards.slice(-4).map((card, index) => <div className={`pile-card ${card.color}`} key={`${card.id}-${index}`} title={card.name}><b>{card.name}</b><small>Lv.{card.level}</small></div>)}{cards.length === 0 && <small className="pile-empty">カードなし</small>}</div><strong>{cards.length}</strong></div>;
 }
 
