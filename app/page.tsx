@@ -116,7 +116,7 @@ export default function Home() {
         <div className="opponent">
           <div className="player-label"><span>対戦相手</span><small>準備中 · CPU / オンライン未接続</small></div>
           <div className="playmat opponent-mat">
-            <div className="left-rail"><Zone title="ストック" count="0" /></div>
+            <div className="left-rail"><StackZone title="ストック" count={0} /></div>
             <div className="mat-center">
               <div className="mat-zone climax-zone">クライマックス</div>
               {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
@@ -124,7 +124,7 @@ export default function Home() {
               <PileZone title="クロック" cards={[]} />
             </div>
             <div className="right-rail"><Zone title="思い出" count="0" /><Zone title="山札" count="50" /><Zone title="控え室" count="0" /></div>
-          </div>>
+          </div>
         </div>
 
         <div className="center-divider"><span>YOUR FIELD</span></div>
@@ -132,7 +132,7 @@ export default function Home() {
         <div className="my-field">
           <div className="player-label"><span>あなた</span><small>ターン {turn}</small></div>
           <div className="playmat">
-            <div className="left-rail"><Zone title="ストック" count={stock.length} /></div>
+            <div className="left-rail"><StackZone title="ストック" count={stock.length} /></div>
             <div className="mat-center">
               <div className="mat-zone climax-zone">クライマックス</div>
               {stage.map((card,index)=><div className={`stage-slot slot-${index}`} key={index}>{card?<CardTile card={card} onClick={()=>{setStage(current=>current.map((c,i)=>i===index?null:c));setWaiting(current=>[...current,card]);setMessage("舞台のカードを控え室へ移動しました。");}}/>:<span>{index<2?"後列":"前列"}<b>＋</b></span>}</div>)}
@@ -161,7 +161,7 @@ function Zone({ title, count, hint }: { title: string; count: string | number; h
   return <div className="zone"><span>{title}</span><b>{count}</b>{hint && <small>{hint}</small>}</div>;
 }
 
-function PileZone({ title, cards }: { title: string; cards: Card[] }) {
+function StackZone({ title, count }: { title: string; count: number }) {\n  return <div className="stack-zone"><span>{title}</span><div className="stack-cards" aria-label={`${count}枚の裏向きカード`}>{Array.from({ length: Math.min(count, 8) }, (_, index) => <div className="card-back" key={index} style={{ transform: `translate(${index * 2}px, ${-index * 2}px)` }} />)}{count === 0 && <small>カードなし</small>}</div><strong>{count}</strong></div>;\n}\n\nfunction PileZone({ title, cards }: { title: string; cards: Card[] }) {
   return <div className="pile-zone"><span>{title}</span><div className="pile-cards">{cards.slice(-4).map((card, index) => <div className={`pile-card ${card.color}`} key={`${card.id}-${index}`} title={card.name}><b>{card.name}</b><small>Lv.{card.level}</small></div>)}{cards.length === 0 && <small className="pile-empty">カードなし</small>}</div><strong>{cards.length}</strong></div>;
 }
 
