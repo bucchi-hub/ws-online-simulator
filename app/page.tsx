@@ -117,7 +117,7 @@ export default function Home() {
             <div className="side-zones left-zones"><Zone title="レベル" count="0" /><Zone title="クロック" count="0" /><Zone title="思い出" count="0" /></div>
             <div className="mat-center">
               <div className="mat-zone climax-zone">クライマックス置場</div>
-              <div className="stage-area opponent-stage"><div className="stage-title">舞台</div><div className="stage-slots">{[0,1,2,3,4].map((slot) => <div className="stage-slot" key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}</div></div>
+              <div className="stage-area opponent-stage"><div className="stage-title">舞台</div><div className="stage-slots">{[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}</div></div>
             </div>
             <div className="side-zones right-zones"><Zone title="控え室" count="0" /><Zone title="山札" count="50" /><Zone title="ストック" count="0" /></div>
           </div>
