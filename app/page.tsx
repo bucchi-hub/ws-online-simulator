@@ -116,31 +116,49 @@ export default function Home() {
         <div className="opponent">
           <div className="player-label"><span>対戦相手</span><small>準備中 · CPU / オンライン未接続</small></div>
           <div className="playmat opponent-mat">
-            <div className="left-rail"><StackZone title="ストック" count={0} /></div>
-            <div className="mat-center">
+            <div className="stock-rail"><StackZone title="ストック" count={0} /></div>
+            <div className="left-zones">
               <div className="mat-zone climax-zone">クライマックス</div>
-              {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
               <PileZone title="レベル" cards={[]} />
               <PileZone title="クロック" cards={[]} />
             </div>
-            <div className="right-rail"><Zone title="思い出" count="0" /><Zone title="山札" count="50" /><Zone title="控え室" count="0" /></div>
+            <div className="stage-grid">
+              {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
+            </div>
+            <div className="right-rail">
+              <PileZone title="思い出" cards={[]} />
+              <Zone title="山札" count={50} />
+              <PileZone title="控え室" cards={[]} />
+            </div>
           </div>
         </div>
-
         <div className="center-divider"><span>YOUR FIELD</span></div>
-
         <div className="my-field">
           <div className="player-label"><span>あなた</span><small>ターン {turn}</small></div>
           <div className="playmat">
-            <div className="left-rail"><StackZone title="ストック" count={stock.length} /></div>
-            <div className="mat-center">
+            <div className="stock-rail"><StackZone title="ストック" count={stock.length} /></div>
+            <div className="left-zones">
               <div className="mat-zone climax-zone">クライマックス</div>
-              {stage.map((card,index)=><div className={`stage-slot slot-${index}`} key={index}>{card?<CardTile card={card} onClick={()=>{setStage(current=>current.map((c,i)=>i===index?null:c));setWaiting(current=>[...current,card]);setMessage("舞台のカードを控え室へ移動しました。");}}/>:<span>{index<2?"後列":"前列"}<b>＋</b></span>}</div>)}
               <PileZone title="レベル" cards={level} />
               <PileZone title="クロック" cards={clock} />
             </div>
-            <div className="right-rail"><PileZone title="思い出" cards={memory} /><Zone title="山札" count={deck.length} hint={topCard?"上から引く":"空"} /><PileZone title="控え室" cards={waiting} /></div>
-          </div>>
+            <div className="stage-grid">
+              {stage.map((card, index) => (
+                <div className={"stage-slot slot-" + index} key={index}>
+                  {card ? <CardTile card={card} onClick={() => {
+                    setStage((current) => current.map((item, i) => i === index ? null : item));
+                    setWaiting((current) => [...current, card]);
+                    setMessage("舞台のカードを控え室へ移動しました。");
+                  }} /> : <span>{index < 2 ? "後列" : "前列"}<b>＋</b></span>}
+                </div>
+              ))}
+            </div>
+            <div className="right-rail">
+              <PileZone title="思い出" cards={memory} />
+              <Zone title="山札" count={deck.length} hint={topCard ? "上から引く" : "空"} />
+              <PileZone title="控え室" cards={waiting} />
+            </div>
+          </div>
         </div>
       </section>
 
