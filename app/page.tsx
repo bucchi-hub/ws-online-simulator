@@ -117,14 +117,11 @@ export default function Home() {
           <div className="player-label"><span>対戦相手</span><small>準備中 · CPU / オンライン未接続</small></div>
           <div className="playmat opponent-mat">
             <div className="stock-rail"><StackZone title="ストック" count={0} /></div>
-            <div className="left-zones">
-              <div className="mat-zone climax-zone">クライマックス</div>
-              <PileZone title="レベル" cards={[]} />
-              <PileZone title="クロック" cards={[]} />
-            </div>
+            <div className="left-zones"><div className="mat-zone climax-zone">クライマックス</div></div>
             <div className="stage-grid">
               {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
             </div>
+            <div className="under-stage-zones"><PileZone title="レベル" cards={[]} /><PileZone title="クロック" cards={[]} /></div>
             <div className="right-rail">
               <PileZone title="思い出" cards={[]} />
               <Zone title="山札" count={50} />
@@ -137,11 +134,7 @@ export default function Home() {
           <div className="player-label"><span>あなた</span><small>ターン {turn}</small></div>
           <div className="playmat">
             <div className="stock-rail"><StackZone title="ストック" count={stock.length} /></div>
-            <div className="left-zones">
-              <div className="mat-zone climax-zone">クライマックス</div>
-              <PileZone title="レベル" cards={level} />
-              <PileZone title="クロック" cards={clock} />
-            </div>
+            <div className="left-zones"><div className="mat-zone climax-zone">クライマックス</div></div>
             <div className="stage-grid">
               {stage.map((card, index) => (
                 <div className={"stage-slot slot-" + index} key={index}>
@@ -153,6 +146,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            <div className="under-stage-zones"><PileZone title="レベル" cards={level} /><PileZone title="クロック" cards={clock} /></div>
             <div className="right-rail">
               <PileZone title="思い出" cards={memory} />
               <Zone title="山札" count={deck.length} hint={topCard ? "上から引く" : "空"} />
