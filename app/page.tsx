@@ -175,7 +175,22 @@ function StackZone({ title, count }: { title: string; count: number }) {
     </div>
   );
 }
-  return <div className="pile-zone"><span>{title}</span><div className="pile-cards">{cards.slice(-4).map((card, index) => <div className={`pile-card ${card.color}`} key={`${card.id}-${index}`} title={card.name}><b>{card.name}</b><small>Lv.{card.level}</small></div>)}{cards.length === 0 && <small className="pile-empty">カードなし</small>}</div><strong>{cards.length}</strong></div>;
+function PileZone({ title, cards }: { title: string; cards: Card[] }) {
+  return (
+    <div className="pile-zone">
+      <span>{title}</span>
+      <div className="pile-cards">
+        {cards.slice(-4).map((card, index) => (
+          <div className={`pile-card ${card.color}`} key={`${card.id}-${index}`} title={card.name}>
+            <b>{card.name}</b>
+            <small>Lv.{card.level}</small>
+          </div>
+        ))}
+        {cards.length === 0 && <small className="pile-empty">カードなし</small>}
+      </div>
+      <strong>{cards.length}</strong>
+    </div>
+  );
 }
 
 function CardTile({ card, onClick }: { card: Card; onClick: () => void }) {
