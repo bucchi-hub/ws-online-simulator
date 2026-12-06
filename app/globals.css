@@ -64,7 +64,6 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .pile-card.yellow{border-color:#e2c36a}.pile-card.blue{border-color:#76a9d2}.pile-card.green{border-color:#7eb68b}.pile-card.red{border-color:#d98585}
 .pile-empty{font-size:8px;color:#718395}
 .opponent-mat{transform:rotate(180deg)}
-.opponent-mat>*{transform:rotate(180deg)}
 .hand-panel{margin-top:17px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 18px}
 .hand-heading{display:flex;align-items:baseline;justify-content:space-between}
 .hand-heading>div{display:flex;align-items:center;gap:10px}
