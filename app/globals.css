@@ -28,7 +28,7 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .player-label small{font-size:10px;color:var(--muted)}
 .center-divider{height:1px;background:#3b4d59;position:relative;margin:6px 0 17px}
 .center-divider span{position:absolute;left:50%;top:-8px;transform:translateX(-50%);background:#1a2832;padding:0 12px;font-size:9px;letter-spacing:2px;color:#a9b7c3}
-.playmat{display:grid;grid-template-columns:76px 112px minmax(430px,1fr) 112px;gap:10px;align-items:stretch;max-width:1120px;margin:0 auto}
+.playmat{display:grid;grid-template-columns:76px 180px minmax(430px,1fr) 112px;gap:10px;align-items:stretch;max-width:1120px;margin:0 auto}
 .stock-rail{display:flex;align-items:flex-start;justify-content:center}
 .stack-zone{width:100%;min-height:120px;border:1px solid #435363;background:#202d38;border-radius:8px;padding:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .stack-zone>span,.pile-zone>span{font-size:10px;color:#b5c3d0;text-align:center}
@@ -81,5 +81,5 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .empty-hand{font-size:12px;color:var(--muted)}
 .log{display:flex;gap:12px;align-items:center;margin-top:13px;color:#b7c4cf;font-size:11px}
 .log span{font-size:9px;letter-spacing:2px;color:var(--accent);font-weight:800}
-@media(max-width:900px){.app-shell{padding:18px 12px}.playmat{grid-template-columns:60px 92px minmax(330px,1fr) 92px;gap:6px}.left-zones{grid-template-rows:90px 90px 72px}.stage-grid{grid-template-rows:90px 90px}.stack-zone{min-height:90px}.stack-cards{height:48px;width:56px}.card-back{width:30px;height:43px}.right-rail>.zone,.right-rail>.pile-zone{min-height:68px}.board{padding:12px 8px}}
+@media(max-width:900px){.app-shell{padding:18px 12px}.playmat{grid-template-columns:60px 150px minmax(330px,1fr) 92px;gap:6px}.left-zones{grid-template-rows:90px 90px 72px}.stage-grid{grid-template-rows:90px 90px}.stack-zone{min-height:90px}.stack-cards{height:48px;width:56px}.card-back{width:30px;height:43px}.right-rail>.zone,.right-rail>.pile-zone{min-height:68px}.board{padding:12px 8px}}
 @media(max-width:680px){.app-shell{padding:14px 8px}.topbar{align-items:flex-start;flex-direction:column}.topbar h1{font-size:20px}.toolbar{flex-wrap:wrap;gap:15px}.toolbar-actions{margin-left:0;flex-wrap:wrap}.board{overflow-x:auto}.opponent,.my-field{min-width:700px}.notice{align-items:flex-start;flex-direction:column;gap:4px}.hand-heading{align-items:flex-start;flex-direction:column}}
