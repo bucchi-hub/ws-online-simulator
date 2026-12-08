@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { DragEvent } from "react";
 
-type Card = { id: number; name: string; level: number; cost: number; power: number; color: string };
+type Card = { id: number; name: string; level: number; cost: number; power: number; color: string; soul?: number; isClimax?: boolean };
 
 const starterDeck: Card[] = [
   { id: 1, name: "はじまりの一歩", level: 0, cost: 0, power: 2500, color: "yellow" },
@@ -20,6 +20,9 @@ const TURN_PHASES = ["スタンドフェイズ", "ドローフェイズ", "ク�
 
 export default function Home() {
   const [deck, setDeck] = useState<Card[]>(initialDeck);
+  const [opponentDeck, setOpponentDeck] = useState<Card[]>(initialDeck.map((card) => ({ ...card })));
+  const [opponentClock, setOpponentClock] = useState<Card[]>([]);
+  const [restedCardIds, setRestedCardIds] = useState<number[]>([]);
   const [hand, setHand] = useState<Card[]>(initialHand);
   const [clock, setClock] = useState<Card[]>([]);
   const [stock, setStock] = useState<Card[]>([]);
@@ -32,6 +35,7 @@ export default function Home() {
   const [phase, setPhase] = useState("スタンドフェイズ");
   const [turn, setTurn] = useState(1);
   const [clockPlacedThisPhase, setClockPlacedThisPhase] = useState(false);
+  const [attackInProgress, setAttackInProgress] = useState(false);
   const [message, setMessage] = useState("対戦準備完了。次のフェイズからルールに沿って進行します。");
 
   const topCard = useMemo(() => deck[deck.length - 1], [deck]);
@@ -90,7 +94,7 @@ export default function Home() {
       setTurn((value) => value + 1);
       setClockPlacedThisPhase(false);
     }
-    setPhase(nextPhase);
+    setPhase(nextPhase);\n    if (nextPhase === "スタンドフェイズ") setRestedCardIds([]);
     setSelectedCardId(null);
     if (nextPhase === "スタンドフェイズ") {
       setMessage("スタンドフェイズ：自分の舞台のキャラをスタンドします（状態管理は次段階で追加します）。");
@@ -104,10 +108,65 @@ export default function Home() {
     } else if (nextPhase === "クライマックスフェイズ") {
       setMessage("クライマックスフェイズ：クライマックスを使用できます（カード種別の実装は次段階です）。");
     } else if (nextPhase === "アタックフェイズ") {
-      setMessage("アタックフェイズ：攻撃処理は次段階で実装します。");
+      setMessage("アタックフェイズ：前列のスタンド状態のキャラをクリックするとアタックします。相手の場は現在空のためダイレクトアタックになります。");
     } else {
       setMessage("エンドフェイズ：手札が8枚以上なら7枚になるまで控え室へ置きます。");
     }
+  }
+
+  function attackCard(card: Card, slot: number) {
+    if (phase !== "アタックフェイズ") {
+      setMessage("アタックできるのはアタックフェイズです。");
+      return;
+    }
+    if (slot < 2) {
+      setMessage("アタックできるのは前列のキャラです。");
+      return;
+    }
+    if (restedCardIds.includes(card.id)) {
+      setMessage("このキャラはすでにレストしているためアタックできません。");
+      return;
+    }
+    if (attackInProgress) return;
+    if (deck.length === 0) {
+      setMessage("山札がないためトリガーチェックを行えません。先にリフレッシュ処理が必要です。");
+      return;
+    }
+    if (opponentDeck.length === 0) {
+      setMessage("対戦相手の山札がありません。ダメージ処理を行えません。");
+      return;
+    }
+
+    setAttackInProgress(true);
+    setRestedCardIds((current) => [...current, card.id]);
+
+    // 現在の相手フィールドは空なので、この試作段階ではダイレクトアタックとして処理します。
+    const triggerCard = deck[deck.length - 1];
+    setDeck((current) => current.slice(0, -1));
+    setStock((current) => [...current, triggerCard]);
+
+    const soul = Math.max(0, (card.soul ?? 1) + 1);
+    let remainingDeck = [...opponentDeck];
+    const revealed: Card[] = [];
+    let cancelled = false;
+    for (let i = 0; i < soul && remainingDeck.length > 0; i += 1) {
+      const revealedCard = remainingDeck[remainingDeck.length - 1];
+      remainingDeck = remainingDeck.slice(0, -1);
+      revealed.push(revealedCard);
+      if (revealedCard.isClimax) {
+        cancelled = true;
+        break;
+      }
+    }
+    setOpponentDeck(remainingDeck);
+    setOpponentClock((current) => [...current, ...revealed]);
+    setAttackInProgress(false);
+    setMessage(
+      `「${card.name}」がダイレクトアタック。トリガーチェックで「${triggerCard.name}」をストックへ。` +
+      (revealed.length === 0 ? "相手にダメージは入りません。" :
+        cancelled ? `相手が「${revealed[revealed.length - 1].name}」でダメージをキャンセルしました（${revealed.length}枚をクロックへ）。` :
+        `相手に${revealed.length}点のダメージ。`)
+    );
   }
 
   function addClock() {
@@ -138,6 +197,10 @@ export default function Home() {
 
   function reset() {
     setDeck(initialDeck);
+    setOpponentDeck(initialDeck.map((card) => ({ ...card })));
+    setOpponentClock([]);
+    setRestedCardIds([]);
+    setAttackInProgress(false);
     setHand(initialHand);
     setClock([]);
     setStock([]);
@@ -190,7 +253,7 @@ export default function Home() {
             <div className="stage-grid">
               {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
             </div>
-            <div className="under-stage-zones"><PileZone title="クロック" cards={[]} /><PileZone title="レベル" cards={[]} /></div>
+            <div className="under-stage-zones"><PileZone title="クロック" cards={opponentClock} /><PileZone title="レベル" cards={[]} /></div>
             <div className="right-rail">
               <PileZone title="控え室" cards={[]} />
               <Zone title="山札" count={50} />
@@ -232,7 +295,7 @@ export default function Home() {
                     setStage((current) => current.map((item, i) => i === index ? null : item));
                     setWaiting((current) => [...current, card]);
                     setMessage("舞台のカードを控え室へ移動しました。");
-                  }} /> : <span>{index < 2 ? "後列" : "前列"}<b>{selectedCardId !== null ? "ここに配置" : "＋"}</b></span>}
+                  }} rested={restedCardIds.includes(card.id)} /> : <span>{index < 2 ? "後列" : "前列"}<b>{selectedCardId !== null ? "ここに配置" : "＋"}</b></span>}
                 </div>
               ))}
             </div>
