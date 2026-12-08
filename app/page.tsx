@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { DragEvent } from "react";
 
 type Card = { id: number; name: string; level: number; cost: number; power: number; color: string };
 
@@ -25,6 +26,8 @@ export default function Home() {
   const [memory, setMemory] = useState<Card[]>([]);
   const [waiting, setWaiting] = useState<Card[]>([]);
   const [stage, setStage] = useState<(Card | null)[]>([null, null, null, null, null]);
+  const [selectedCardId, setSelectedCardId] = useState<number | null>(null);
+  const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
   const [phase, setPhase] = useState("スタンドフェイズ");
   const [turn, setTurn] = useState(1);
   const [message, setMessage] = useState("対戦準備完了。カードを引いてターンを進めましょう。");
@@ -42,15 +45,32 @@ export default function Home() {
     setMessage(`${actual}枚引きました。`);
   }
 
-  function playCard(card: Card) {
-    const slot = [2, 3, 4, 0, 1].find((index) => stage[index] === null) ?? -1;
-    if (slot < 0) {
-      setMessage("舞台に空き枠がありません。");
+  function placeCard(card: Card, slot: number) {
+    if (stage[slot] !== null) {
+      setMessage("その枠にはすでにカードがあります。空いている枠を選んでください。");
       return;
     }
+    if (!hand.some((item) => item.id === card.id)) return;
     setHand((current) => current.filter((item) => item.id !== card.id));
     setStage((current) => current.map((item, index) => index === slot ? card : item));
-    setMessage(`「${card.name}」を舞台に置きました（仮動作）。`);
+    setSelectedCardId(null);
+    setDragOverSlot(null);
+    setMessage(`「${card.name}」を${slot < 2 ? "後列" : "前列"}に配置しました。`);
+  }
+
+  function handleStageDrop(event: DragEvent<HTMLDivElement>, slot: number) {
+    event.preventDefault();
+    setDragOverSlot(null);
+    const cardId = Number(event.dataTransfer.getData("text/plain"));
+    const card = hand.find((item) => item.id === cardId);
+    if (card) placeCard(card, slot);
+  }
+
+  function handleStageDragOver(event: DragEvent<HTMLDivElement>, slot: number) {
+    if (stage[slot] !== null) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    setDragOverSlot(slot);
   }
 
   function movePhase() {
@@ -79,6 +99,8 @@ export default function Home() {
     setMemory([]);
     setWaiting([]);
     setStage([null, null, null, null, null]);
+    setSelectedCardId(null);
+    setDragOverSlot(null);
     setPhase("スタンドフェイズ");
     setTurn(1);
     setMessage("盤面を初期状態に戻しました。");
@@ -137,12 +159,24 @@ export default function Home() {
             <div className="left-zones"><div className="mat-zone climax-zone">クライマックス</div></div>
             <div className="stage-grid">
               {stage.map((card, index) => (
-                <div className={"stage-slot slot-" + index} key={index}>
+                <div
+                  className={`stage-slot slot-${index}${selectedCardId !== null && !card ? " drop-ready" : ""}${dragOverSlot === index ? " drag-over" : ""}`}
+                  key={index}
+                  onClick={() => {
+                    if (!card && selectedCardId !== null) {
+                      const selected = hand.find((item) => item.id === selectedCardId);
+                      if (selected) placeCard(selected, index);
+                    }
+                  }}
+                  onDragOver={(event) => handleStageDragOver(event, index)}
+                  onDragLeave={() => setDragOverSlot((current) => current === index ? null : current)}
+                  onDrop={(event) => handleStageDrop(event, index)}
+                >
                   {card ? <CardTile card={card} onClick={() => {
                     setStage((current) => current.map((item, i) => i === index ? null : item));
                     setWaiting((current) => [...current, card]);
                     setMessage("舞台のカードを控え室へ移動しました。");
-                  }} /> : <span>{index < 2 ? "後列" : "前列"}<b>＋</b></span>}
+                  }} /> : <span>{index < 2 ? "後列" : "前列"}<b>{selectedCardId !== null ? "ここに配置" : "＋"}</b></span>}
                 </div>
               ))}
             </div>
@@ -157,9 +191,23 @@ export default function Home() {
       </section>
 
       <section className="hand-panel">
-        <div className="hand-heading"><div><h2>手札</h2><span>{hand.length} 枚</span></div><p>カードを選択すると舞台に配置します（仮動作）</p></div>
+        <div className="hand-heading"><div><h2>手札</h2><span>{hand.length} 枚</span></div><p>カードをクリックしてから空き枠を選択、またはドラッグ＆ドロップで配置できます。</p></div>
         <div className="hand-cards">
-          {hand.map((card, index) => <CardTile key={card.id + "-" + index} card={card} onClick={() => playCard(card)} />)}
+          {hand.map((card, index) => <CardTile
+            key={card.id + "-" + index}
+            card={card}
+            selected={selectedCardId === card.id}
+            draggable
+            onDragStart={(event) => {
+              event.dataTransfer.setData("text/plain", String(card.id));
+              event.dataTransfer.effectAllowed = "move";
+              setSelectedCardId(card.id);
+            }}
+            onClick={() => {
+              setSelectedCardId((current) => current === card.id ? null : card.id);
+              setMessage(selectedCardId === card.id ? "カードの選択を解除しました。" : `「${card.name}」を選択しました。配置先の空き枠を選んでください。`);
+            }}
+          />)}
           {hand.length === 0 && <p className="empty-hand">手札がありません。「1枚ドロー」を押してください。</p>}
         </div>
       </section>
@@ -205,8 +253,8 @@ function PileZone({ title, cards }: { title: string; cards: Card[] }) {
   );
 }
 
-function CardTile({ card, onClick }: { card: Card; onClick: () => void }) {
-  return <button className={`card-tile ${card.color}`} onClick={onClick} title={card.name}>
+function CardTile({ card, onClick, selected = false, draggable = false, onDragStart }: { card: Card; onClick: () => void; selected?: boolean; draggable?: boolean; onDragStart?: (event: DragEvent<HTMLButtonElement>) => void }) {
+  return <button className={`card-tile ${card.color}${selected ? " selected" : ""}`} onClick={(event) => { event.stopPropagation(); onClick(); }} draggable={draggable} onDragStart={onDragStart} title={card.name}>
     <span className="card-rarity">DEMO</span><strong>{card.name}</strong><span className="card-art">◇</span>
     <span className="card-stats"><b>Lv.{card.level}</b><b>{card.power.toLocaleString()}</b></span>
     <span className="card-caption">コスト {card.cost} · 仮カード</span>
