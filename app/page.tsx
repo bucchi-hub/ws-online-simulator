@@ -225,6 +225,10 @@ export default function Home() {
                       if (selected) placeCard(selected, index);
                       return;
                     }
+                    if (phase !== "メインフェイズ") {
+                      setMessage("舞台のカードを控え室へ移動できるのはメインフェイズです。");
+                      return;
+                    }
                     setStage((current) => current.map((item, i) => i === index ? null : item));
                     setWaiting((current) => [...current, card]);
                     setMessage("舞台のカードを控え室へ移動しました。");
