@@ -256,7 +256,7 @@ export default function Home() {
             <div className="under-stage-zones"><PileZone title="クロック" cards={opponentClock} /><PileZone title="レベル" cards={[]} /></div>
             <div className="right-rail">
               <PileZone title="控え室" cards={[]} />
-              <Zone title="山札" count={50} />
+              <Zone title="山札" count={opponentDeck.length} />
               <PileZone title="思い出" cards={[]} />
             </div>
           </div>
