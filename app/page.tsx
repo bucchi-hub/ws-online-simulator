@@ -123,9 +123,9 @@ export default function Home() {
             </div>
             <div className="under-stage-zones"><PileZone title="クロック" cards={[]} /><PileZone title="レベル" cards={[]} /></div>
             <div className="right-rail">
-              <PileZone title="思い出" cards={[]} />
-              <Zone title="山札" count={50} />
               <PileZone title="控え室" cards={[]} />
+              <Zone title="山札" count={50} />
+              <PileZone title="思い出" cards={[]} />
             </div>
           </div>
         </div>
