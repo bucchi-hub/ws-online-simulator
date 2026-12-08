@@ -87,3 +87,10 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 /* Keep the player's layout unchanged; mirror only the opponent's front/back rows. */
 .opponent-mat .stage-grid .slot-0,.opponent-mat .stage-grid .slot-1{grid-row:1}
 .opponent-mat .stage-grid .slot-2,.opponent-mat .stage-grid .slot-3,.opponent-mat .stage-grid .slot-4{grid-row:2}
+
+/* Hand selection and stage drop targets */
+.card-tile.selected{transform:translateY(-10px);outline:3px solid #e4b95e;outline-offset:2px;filter:brightness(1.12)}
+.card-tile[draggable="true"]{cursor:grab}
+.card-tile[draggable="true"]:active{cursor:grabbing}
+.stage-slot.drop-ready{border:2px dashed #e4b95e;background:#263342;color:#f4d58f;cursor:pointer}
+.stage-slot.drag-over{border:2px solid #8fc8f0;background:#29445a;box-shadow:inset 0 0 0 2px #8fc8f044}
