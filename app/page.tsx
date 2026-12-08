@@ -282,7 +282,11 @@ export default function Home() {
                   onDragLeave={() => setDragOverSlot((current) => current === index ? null : current)}
                   onDrop={(event) => handleStageDrop(event, index)}
                 >
-                  {card ? <CardTile card={card} onClick={() => {
+                  {card ? <CardTile card={card} rested={restedCardIds.includes(card.id)} onClick={() => {
+                    if (phase === "アタックフェイズ") {
+                      attackCard(card, index);
+                      return;
+                    }
                     if (selectedCardId !== null) {
                       const selected = hand.find((item) => item.id === selectedCardId);
                       if (selected) placeCard(selected, index);
@@ -372,8 +376,8 @@ function PileZone({ title, cards }: { title: string; cards: Card[] }) {
   );
 }
 
-function CardTile({ card, onClick, selected = false, draggable = false, onDragStart }: { card: Card; onClick: () => void; selected?: boolean; draggable?: boolean; onDragStart?: (event: DragEvent<HTMLButtonElement>) => void }) {
-  return <button className={`card-tile ${card.color}${selected ? " selected" : ""}`} onClick={(event) => { event.stopPropagation(); onClick(); }} draggable={draggable} onDragStart={onDragStart} title={card.name}>
+function CardTile({ card, onClick, selected = false, draggable = false, rested = false, onDragStart }: { card: Card; onClick: () => void; selected?: boolean; draggable?: boolean; rested?: boolean; onDragStart?: (event: DragEvent<HTMLButtonElement>) => void }) {
+  return <button className={`card-tile ${card.color}${selected ? " selected" : ""}${rested ? " rested" : ""}`} onClick={(event) => { event.stopPropagation(); onClick(); }} draggable={draggable} onDragStart={onDragStart} title={card.name}>
     <span className="card-rarity">DEMO</span><strong>{card.name}</strong><span className="card-art">◇</span>
     <span className="card-stats"><b>Lv.{card.level}</b><b>{card.power.toLocaleString()}</b></span>
     <span className="card-caption">コスト {card.cost} · 仮カード</span>
