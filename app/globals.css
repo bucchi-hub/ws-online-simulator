@@ -94,3 +94,6 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .card-tile[draggable="true"]:active{cursor:grabbing}
 .stage-slot.drop-ready{border:2px dashed #e4b95e;background:#263342;color:#f4d58f;cursor:pointer}
 .stage-slot.drag-over{border:2px solid #8fc8f0;background:#29445a;box-shadow:inset 0 0 0 2px #8fc8f044}
+
+/* Rested characters are displayed sideways after attacking. */
+.card-tile.rested{transform:rotate(90deg);filter:brightness(.82)}
