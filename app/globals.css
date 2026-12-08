@@ -83,3 +83,7 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .log span{font-size:9px;letter-spacing:2px;color:var(--accent);font-weight:800}
 @media(max-width:900px){.app-shell{padding:18px 12px}.playmat{grid-template-columns:60px 76px minmax(330px,1fr) 92px;grid-template-rows:90px 90px 72px;gap:6px}.stage-grid{grid-template-rows:90px 90px}.stack-zone{min-height:90px}.stack-cards{height:48px;width:56px}.card-back{width:30px;height:43px}.right-rail>.zone,.right-rail>.pile-zone{min-height:68px}.board{padding:12px 8px}}
 @media(max-width:680px){.app-shell{padding:14px 8px}.topbar{align-items:flex-start;flex-direction:column}.topbar h1{font-size:20px}.toolbar{flex-wrap:wrap;gap:15px}.toolbar-actions{margin-left:0;flex-wrap:wrap}.board{overflow-x:auto}.opponent,.my-field{min-width:700px}.notice{align-items:flex-start;flex-direction:column;gap:4px}.hand-heading{align-items:flex-start;flex-direction:column}}
+
+/* Keep the player's layout unchanged; mirror only the opponent's front/back rows. */
+.opponent-mat .stage-grid .slot-0,.opponent-mat .stage-grid .slot-1{grid-row:1}
+.opponent-mat .stage-grid .slot-2,.opponent-mat .stage-grid .slot-3,.opponent-mat .stage-grid .slot-4{grid-row:2}
