@@ -121,7 +121,7 @@ export default function Home() {
             <div className="stage-grid">
               {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
             </div>
-            <div className="under-stage-zones"><PileZone title="レベル" cards={[]} /><PileZone title="クロック" cards={[]} /></div>
+            <div className="under-stage-zones"><PileZone title="クロック" cards={[]} /><PileZone title="レベル" cards={[]} /></div>
             <div className="right-rail">
               <PileZone title="思い出" cards={[]} />
               <Zone title="山札" count={50} />
