@@ -46,16 +46,20 @@ export default function Home() {
   }
 
   function placeCard(card: Card, slot: number) {
-    if (stage[slot] !== null) {
-      setMessage("その枠にはすでにカードがあります。空いている枠を選んでください。");
+    if (!hand.some((item) => item.id === card.id)) return;
+    const currentCard = stage[slot];
+    if (currentCard && !window.confirm(`この枠には「${currentCard.name}」が置かれています。控え室へ移動して、「${card.name}」を配置しますか？`)) {
+      setMessage("カードの入れ替えをキャンセルしました。");
       return;
     }
-    if (!hand.some((item) => item.id === card.id)) return;
     setHand((current) => current.filter((item) => item.id !== card.id));
+    if (currentCard) setWaiting((current) => [...current, currentCard]);
     setStage((current) => current.map((item, index) => index === slot ? card : item));
     setSelectedCardId(null);
     setDragOverSlot(null);
-    setMessage(`「${card.name}」を${slot < 2 ? "後列" : "前列"}に配置しました。`);
+    setMessage(currentCard
+      ? `「${currentCard.name}」を控え室へ移動し、「${card.name}」を配置しました。`
+      : `「${card.name}」を${slot < 2 ? "後列" : "前列"}に配置しました。`);
   }
 
   function handleStageDrop(event: DragEvent<HTMLDivElement>, slot: number) {
@@ -67,7 +71,6 @@ export default function Home() {
   }
 
   function handleStageDragOver(event: DragEvent<HTMLDivElement>, slot: number) {
-    if (stage[slot] !== null) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
     setDragOverSlot(slot);
@@ -173,6 +176,11 @@ export default function Home() {
                   onDrop={(event) => handleStageDrop(event, index)}
                 >
                   {card ? <CardTile card={card} onClick={() => {
+                    if (selectedCardId !== null) {
+                      const selected = hand.find((item) => item.id === selectedCardId);
+                      if (selected) placeCard(selected, index);
+                      return;
+                    }
                     setStage((current) => current.map((item, i) => i === index ? null : item));
                     setWaiting((current) => [...current, card]);
                     setMessage("舞台のカードを控え室へ移動しました。");
