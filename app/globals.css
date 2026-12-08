@@ -65,6 +65,9 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 .pile-empty{font-size:8px;color:#718395}
 .opponent-mat{transform:rotate(180deg)}
 .opponent-mat>*{transform:rotate(180deg)}
+/* Opponent field: reverse the player's row assignment before rotating the mat. */
+.opponent-mat .stage-grid .slot-0,.opponent-mat .stage-grid .slot-1{grid-row:1}
+.opponent-mat .stage-grid .slot-2,.opponent-mat .stage-grid .slot-3,.opponent-mat .stage-grid .slot-4{grid-row:2}
 .hand-panel{margin-top:17px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 18px}
 .hand-heading{display:flex;align-items:baseline;justify-content:space-between}
 .hand-heading>div{display:flex;align-items:center;gap:10px}
