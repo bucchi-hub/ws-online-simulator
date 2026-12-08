@@ -22,6 +22,8 @@ export default function Home() {
   const [deck, setDeck] = useState<Card[]>(initialDeck);
   const [opponentDeck, setOpponentDeck] = useState<Card[]>(initialDeck.map((card) => ({ ...card })));
   const [opponentClock, setOpponentClock] = useState<Card[]>([]);
+  const [opponentLevel, setOpponentLevel] = useState<Card[]>([]);
+  const [opponentWaiting, setOpponentWaiting] = useState<Card[]>([]);
   const [restedCardIds, setRestedCardIds] = useState<number[]>([]);
   const [hand, setHand] = useState<Card[]>(initialHand);
   const [clock, setClock] = useState<Card[]>([]);
@@ -35,6 +37,8 @@ export default function Home() {
   const [phase, setPhase] = useState("スタンドフェイズ");
   const [turn, setTurn] = useState(1);
   const [clockPlacedThisPhase, setClockPlacedThisPhase] = useState(false);
+  const [levelUpPending, setLevelUpPending] = useState(false);
+  const [pendingClockDraw, setPendingClockDraw] = useState(false);
   const [attackInProgress, setAttackInProgress] = useState(false);
   const [message, setMessage] = useState("対戦準備完了。次のフェイズからルールに沿って進行します。");
 
@@ -160,7 +164,19 @@ export default function Home() {
       }
     }
     setOpponentDeck(remainingDeck);
-    setOpponentClock((current) => [...current, ...revealed]);
+    const updatedOpponentClock = [...opponentClock, ...revealed];
+    let remainingOpponentClock = [...updatedOpponentClock];
+    const opponentLevelsGained: Card[] = [];
+    const opponentWaitingGained: Card[] = [];
+    while (remainingOpponentClock.length >= 7) {
+      const firstSeven = remainingOpponentClock.slice(0, 7);
+      opponentLevelsGained.push(firstSeven[0]);
+      opponentWaitingGained.push(...firstSeven.slice(1));
+      remainingOpponentClock = remainingOpponentClock.slice(7);
+    }
+    setOpponentClock(remainingOpponentClock);
+    if (opponentLevelsGained.length) setOpponentLevel((current) => [...current, ...opponentLevelsGained]);
+    if (opponentWaitingGained.length) setOpponentWaiting((current) => [...current, ...opponentWaitingGained]);
     setAttackInProgress(false);
     setMessage(
       `「${card.name}」がダイレクトアタック。トリガーチェックで「${triggerCard.name}」をストックへ。` +
@@ -177,11 +193,41 @@ export default function Home() {
     const card = hand.find((item) => item.id === selectedCardId);
     if (!card) return setMessage("選択中のカードが手札にありません。");
     setHand((current) => current.filter((item) => item.id !== card.id));
-    setClock((current) => [...current, card]);
+    const updatedClock = [...clock, card];
+    setClock(updatedClock);
     setClockPlacedThisPhase(true);
     setSelectedCardId(null);
-    draw(2);
-    setMessage(`「${card.name}」をクロックに置き、山札から2枚引きました。`);
+    if (updatedClock.length >= 7) {
+      setLevelUpPending(true);
+      setPendingClockDraw(true);
+      setMessage("クロックが7枚になりました。下から7枚のうち1枚をレベルに選んでください。レベルアップ後に2枚引きます。");
+    } else {
+      draw(2);
+      setMessage(`「${card.name}」をクロックに置き、山札から2枚引きました。`);
+    }
+  }
+
+  function resolveLevelUp(selectedCard: Card) {
+    if (!levelUpPending) return;
+    const firstSeven = clock.slice(0, 7);
+    if (!firstSeven.some((item) => item.id === selectedCard.id)) return;
+    const remainingClock = clock.slice(7);
+    setLevel((current) => [...current, selectedCard]);
+    setWaiting((current) => [...current, ...firstSeven.filter((item) => item.id !== selectedCard.id)]);
+    setClock(remainingClock);
+    if (remainingClock.length >= 7) {
+      setLevelUpPending(true);
+      setMessage("レベルアップしました。クロックがまだ7枚以上あるため、次の7枚からレベルに置くカードを選んでください。");
+      return;
+    }
+    setLevelUpPending(false);
+    if (pendingClockDraw) {
+      setPendingClockDraw(false);
+      draw(2);
+      setMessage(`「${selectedCard.name}」をレベルに置き、残り6枚を控え室へ移動しました。その後、山札から2枚引きました。`);
+    } else {
+      setMessage(`「${selectedCard.name}」をレベルに置き、残り6枚を控え室へ移動しました。`);
+    }
   }
 
   function discardSelected() {
@@ -200,10 +246,14 @@ export default function Home() {
     setDeck(initialDeck);
     setOpponentDeck(initialDeck.map((card) => ({ ...card })));
     setOpponentClock([]);
+    setOpponentLevel([]);
+    setOpponentWaiting([]);
     setRestedCardIds([]);
     setAttackInProgress(false);
     setHand(initialHand);
     setClock([]);
+    setLevelUpPending(false);
+    setPendingClockDraw(false);
     setStock([]);
     setLevel([]);
     setMemory([]);
@@ -254,9 +304,9 @@ export default function Home() {
             <div className="stage-grid">
               {[0,1,2,3,4].map((slot) => <div className={"stage-slot slot-" + slot} key={slot}><span>{slot < 2 ? "後列" : "前列"}<b>□</b></span></div>)}
             </div>
-            <div className="under-stage-zones"><PileZone title="クロック" cards={opponentClock} /><PileZone title="レベル" cards={[]} /></div>
+            <div className="under-stage-zones"><PileZone title="クロック" cards={opponentClock} /><PileZone title="レベル" cards={opponentLevel} /></div>
             <div className="right-rail">
-              <PileZone title="控え室" cards={[]} />
+              <PileZone title="控え室" cards={opponentWaiting} />
               <Zone title="山札" count={opponentDeck.length} />
               <PileZone title="思い出" cards={[]} />
             </div>
@@ -336,6 +386,19 @@ export default function Home() {
         </div>
       </section>
 
+      {levelUpPending && (
+        <div className="level-up-backdrop">
+          <section className="level-up-dialog" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
+            <h2 id="level-up-title">レベルアップ</h2>
+            <p>クロックの下から7枚のうち、レベル置場に置くカードを1枚選んでください。残り6枚は控え室へ移動します。</p>
+            <div className="level-up-cards">
+              {clock.slice(0, 7).map((card) => (
+                <CardTile key={card.id} card={card} onClick={() => resolveLevelUp(card)} />
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
       <footer className="log"><span>LOG</span>{message}</footer>
     </main>
   );
