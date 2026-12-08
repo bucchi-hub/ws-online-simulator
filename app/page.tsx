@@ -103,7 +103,7 @@ export default function Home() {
       draw(1);
     } else if (nextPhase === "クロックフェイズ") {
       setClockPlacedThisPhase(false);
-      setMessage("クロックフェイズ：手札から任意で1枚クロックに置けます。置いた場合は1枚引きます。");
+      setMessage("クロックフェイズ：手札から任意で1枚クロックに置けます。置いた場合は山札から2枚引きます。");
     } else if (nextPhase === "メインフェイズ") {
       setMessage("メインフェイズ：キャラの登場・配置などを行えます。");
     } else if (nextPhase === "クライマックスフェイズ") {
@@ -180,8 +180,8 @@ export default function Home() {
     setClock((current) => [...current, card]);
     setClockPlacedThisPhase(true);
     setSelectedCardId(null);
-    draw(1);
-    setMessage(`「${card.name}」をクロックに置き、山札から1枚引きました。`);
+    draw(2);
+    setMessage(`「${card.name}」をクロックに置き、山札から2枚引きました。`);
   }
 
   function discardSelected() {
