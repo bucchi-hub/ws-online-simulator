@@ -94,7 +94,8 @@ export default function Home() {
       setTurn((value) => value + 1);
       setClockPlacedThisPhase(false);
     }
-    setPhase(nextPhase);\n    if (nextPhase === "スタンドフェイズ") setRestedCardIds([]);
+    setPhase(nextPhase);
+    if (nextPhase === "スタンドフェイズ") setRestedCardIds([]);
     setSelectedCardId(null);
     if (nextPhase === "スタンドフェイズ") {
       setMessage("スタンドフェイズ：自分の舞台のキャラをスタンドします（状態管理は次段階で追加します）。");
