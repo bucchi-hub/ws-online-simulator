@@ -14,8 +14,9 @@ const starterDeck: Card[] = [
   { id: 6, name: "最後の切り札", level: 3, cost: 2, power: 10000, color: "blue" }
 ];
 
-const initialHand = starterDeck.slice(0, 5);
-const initialDeck = Array.from({ length: 45 }, (_, i) => starterDeck[i % starterDeck.length]);
+const initialDeck = Array.from({ length: 50 }, (_, i) => ({ ...starterDeck[i % starterDeck.length], id: i + 1 }));
+const initialHand = initialDeck.slice(0, 5);
+const TURN_PHASES = ["スタンドフェイズ", "ドローフェイズ", "クロックフェイズ", "メインフェイズ", "クライマックスフェイズ", "アタックフェイズ", "エンドフェイズ"];
 
 export default function Home() {
   const [deck, setDeck] = useState<Card[]>(initialDeck);
@@ -30,7 +31,8 @@ export default function Home() {
   const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
   const [phase, setPhase] = useState("スタンドフェイズ");
   const [turn, setTurn] = useState(1);
-  const [message, setMessage] = useState("対戦準備完了。カードを引いてターンを進めましょう。");
+  const [clockPlacedThisPhase, setClockPlacedThisPhase] = useState(false);
+  const [message, setMessage] = useState("対戦準備完了。次のフェイズからルールに沿って進行します。");
 
   const topCard = useMemo(() => deck[deck.length - 1], [deck]);
 
@@ -46,6 +48,7 @@ export default function Home() {
   }
 
   function placeCard(card: Card, slot: number) {
+    if (phase !== "メインフェイズ") { setMessage("キャラの登場・配置はメインフェイズに行えます。"); return; }
     if (!hand.some((item) => item.id === card.id)) return;
     const currentCard = stage[slot];
     if (currentCard && !window.confirm(`この枠には「${currentCard.name}」が置かれています。控え室へ移動して、「${card.name}」を配置しますか？`)) {
@@ -77,20 +80,60 @@ export default function Home() {
   }
 
   function movePhase() {
-    const phases = ["スタンドフェイズ", "ドローフェイズ", "クロックフェイズ", "メインフェイズ", "クライマックスフェイズ", "アタックフェイズ", "エンドフェイズ"];
-    const next = (phases.indexOf(phase) + 1) % phases.length;
-    if (phases[next] === "ドローフェイズ") draw();
-    if (phases[next] === "スタンドフェイズ") setTurn((value) => value + 1);
-    setPhase(phases[next]);
-    setMessage(`フェイズを「${phases[next]}」に進めました。`);
+    const currentIndex = TURN_PHASES.indexOf(phase);
+    if (phase === "エンドフェイズ" && hand.length > 7) {
+      setMessage(`手札が${hand.length}枚あります。7枚以下になるまで手札を選んで控え室へ捨ててください。`);
+      return;
+    }
+    const nextPhase = TURN_PHASES[(currentIndex + 1) % TURN_PHASES.length];
+    if (phase === "エンドフェイズ") {
+      setTurn((value) => value + 1);
+      setClockPlacedThisPhase(false);
+    }
+    setPhase(nextPhase);
+    setSelectedCardId(null);
+    if (nextPhase === "スタンドフェイズ") {
+      setMessage("スタンドフェイズ：自分の舞台のキャラをスタンドします（状態管理は次段階で追加します）。");
+    } else if (nextPhase === "ドローフェイズ") {
+      draw(1);
+    } else if (nextPhase === "クロックフェイズ") {
+      setClockPlacedThisPhase(false);
+      setMessage("クロックフェイズ：手札から任意で1枚クロックに置けます。置いた場合は1枚引きます。");
+    } else if (nextPhase === "メインフェイズ") {
+      setMessage("メインフェイズ：キャラの登場・配置などを行えます。");
+    } else if (nextPhase === "クライマックスフェイズ") {
+      setMessage("クライマックスフェイズ：クライマックスを使用できます（カード種別の実装は次段階です）。");
+    } else if (nextPhase === "アタックフェイズ") {
+      setMessage("アタックフェイズ：攻撃処理は次段階で実装します。");
+    } else {
+      setMessage("エンドフェイズ：手札が8枚以上なら7枚になるまで控え室へ置きます。");
+    }
   }
 
   function addClock() {
-    if (!hand.length) return setMessage("手札がありません。");
-    const card = hand[0];
-    setHand((current) => current.slice(1));
+    if (phase !== "クロックフェイズ") return setMessage("クロックにカードを置けるのはクロックフェイズです。");
+    if (clockPlacedThisPhase) return setMessage("このクロックフェイズでは、すでにクロックにカードを置いています。");
+    if (selectedCardId === null) return setMessage("クロックに置く手札を先にクリックして選択してください。");
+    const card = hand.find((item) => item.id === selectedCardId);
+    if (!card) return setMessage("選択中のカードが手札にありません。");
+    setHand((current) => current.filter((item) => item.id !== card.id));
     setClock((current) => [...current, card]);
-    setMessage("手札1枚をクロックに置きました（仮動作）。");
+    setClockPlacedThisPhase(true);
+    setSelectedCardId(null);
+    draw(1);
+    setMessage(`「${card.name}」をクロックに置き、山札から1枚引きました。`);
+  }
+
+  function discardSelected() {
+    if (phase !== "エンドフェイズ") return setMessage("手札の上限調整はエンドフェイズに行います。");
+    if (selectedCardId === null) return setMessage("控え室に置く手札をクリックして選択してください。");
+    if (hand.length <= 7) return setMessage("手札はすでに7枚以下です。");
+    const card = hand.find((item) => item.id === selectedCardId);
+    if (!card) return;
+    setHand((current) => current.filter((item) => item.id !== card.id));
+    setWaiting((current) => [...current, card]);
+    setSelectedCardId(null);
+    setMessage(`「${card.name}」を控え室に置きました。`);
   }
 
   function reset() {
@@ -106,6 +149,7 @@ export default function Home() {
     setDragOverSlot(null);
     setPhase("スタンドフェイズ");
     setTurn(1);
+    setClockPlacedThisPhase(false);
     setMessage("盤面を初期状態に戻しました。");
   }
 
@@ -131,9 +175,9 @@ export default function Home() {
         <div><small>TURN</small><b>{turn}</b></div>
         <div><small>PHASE</small><b>{phase}</b></div>
         <div className="toolbar-actions">
-          <button onClick={() => draw()}>1枚ドロー</button>
           <button onClick={movePhase}>次のフェイズ →</button>
-          <button className="secondary" onClick={addClock}>手札をクロックへ</button>
+          <button className="secondary" onClick={addClock} disabled={phase !== "クロックフェイズ" || clockPlacedThisPhase}>選択カードをクロックへ</button>
+          <button className="secondary" onClick={discardSelected} disabled={phase !== "エンドフェイズ" || hand.length <= 7}>選択カードを控え室へ</button>
         </div>
       </section>
 
@@ -199,7 +243,7 @@ export default function Home() {
       </section>
 
       <section className="hand-panel">
-        <div className="hand-heading"><div><h2>手札</h2><span>{hand.length} 枚</span></div><p>カードをクリックしてから空き枠を選択、またはドラッグ＆ドロップで配置できます。</p></div>
+        <div className="hand-heading"><div><h2>手札</h2><span>{hand.length} 枚</span></div><p>メインフェイズ：カードを選択して舞台へ。クロックフェイズ：クロックに置くカードを選択。エンドフェイズ：8枚以上なら7枚になるまで選択して控え室へ。</p></div>
         <div className="hand-cards">
           {hand.map((card, index) => <CardTile
             key={card.id + "-" + index}
