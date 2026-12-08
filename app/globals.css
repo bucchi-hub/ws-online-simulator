@@ -97,3 +97,13 @@ button.secondary{background:#263342;border-color:#43566b;color:#dbe5ef}
 
 /* Rested characters are displayed sideways after attacking. */
 .card-tile.rested{transform:rotate(90deg);filter:brightness(.82)}
+
+
+/* Level-up selection overlay */
+.level-up-backdrop{position:fixed;inset:0;z-index:1000;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:20px}
+.level-up-dialog{width:min(860px,100%);max-height:90vh;overflow:auto;background:#1d2b37;border:1px solid #c99b48;border-radius:14px;padding:22px;box-shadow:0 18px 60px #000b}
+.level-up-dialog h2{margin:0 0 8px;font-size:20px;color:#f2d18e}
+.level-up-dialog p{margin:0 0 18px;font-size:12px;line-height:1.7;color:#d5e0e9}
+.level-up-cards{display:flex;gap:12px;overflow-x:auto;padding:8px 4px 14px;justify-content:center;flex-wrap:wrap}
+.level-up-cards .card-tile{flex:0 0 108px;cursor:pointer}
+@media(max-width:680px){.level-up-dialog{padding:16px}.level-up-cards{justify-content:flex-start}}
